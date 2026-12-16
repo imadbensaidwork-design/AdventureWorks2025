@@ -21,9 +21,7 @@ SELECT * FROM Production.Product -- hämta produkter (kopplade till subkategorie
 
 
 -- slå ihop tabeller: ProductCategory + ProductSubcategory + Product
--- för att kunna: 
-
--- visa antalet produkter per huvudkategori
+-- för att 1. kunna visa antalet produkter per huvudkategori
 SELECT
     pc.Name AS CategoryName, -- ProductCategory
     COUNT(DISTINCT p.ProductID) AS ProductCount -- DISTINCT: räkna bara unika rader
@@ -39,7 +37,7 @@ ORDER BY ProductCount DESC;
 -- Accessories	29
 
 
--- visa antalet produkter per subkategori
+-- 2. visa antalet produkter per subkategori
 SELECT
     pc.Name AS CategoryName, -- ProductCategory
     psc.Name AS SubcategoryName,
@@ -53,4 +51,5 @@ GROUP BY pc.Name, psc.Name;
 -- Bikes	Mountain Bikes	32
 -- Bikes	Road Bikes	    43
 -- Bikes	Touring Bikes	22
+
 
