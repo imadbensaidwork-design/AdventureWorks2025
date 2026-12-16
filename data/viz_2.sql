@@ -52,17 +52,16 @@ FROM Sales.SalesOrderHeader;
 
 -----
 
--- 1
 -- koppla ihop tabeller
 SELECT
-SUM(sod.LineTotal) AS Total_sales,
-YEAR(soh.OrderDate) AS Year_n,
-DATENAME(MONTH, soh.OrderDate) AS Month_
+SUM(sod.LineTotal) AS Total_sales, -- summera försäljningsbeloppet (LineTotal)
+YEAR(soh.OrderDate) AS Year_n,     -- hämta år för OrderDate
+DATENAME(MONTH, soh.OrderDate) AS Month_ -- hämta månadsnamnet för OrderDate
 
-FROM Sales.SalesOrderDetail sod
-LEFT JOIN Sales.SalesOrderHeader soh ON sod.SalesOrderID = soh.SalesOrderID
-GROUP BY MONTH(soh.OrderDate), YEAR(soh.OrderDate), DATENAME(MONTH, soh.OrderDate)
-ORDER BY Year_n, MONTH(soh.OrderDate) ASC;
+FROM Sales.SalesOrderDetail sod    -- koppla ihop tabeller 
+LEFT JOIN Sales.SalesOrderHeader soh ON sod.SalesOrderID = soh.SalesOrderID -- LEFT JOIN gör att vi får med alla Ordrar till SalesOrderHeader
+GROUP BY MONTH(soh.OrderDate), YEAR(soh.OrderDate), DATENAME(MONTH, soh.OrderDate) -- gruppera försäljning per år och månad
+ORDER BY Year_n, MONTH(soh.OrderDate) ASC; -- sortera kronologiskt efter år och månad
 
 
 
