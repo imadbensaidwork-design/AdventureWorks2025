@@ -50,9 +50,9 @@ WHERE p.ProductSubcategoryID IS NULL; -- 4. Filtrerar fram produkter som saknar 
 -- koppla ihop tabellerna: SalesOrderDetal -> ProductCategory
 SELECT
     COALESCE(pc.Name, 'Saknar kategori') AS ProductCategory, 
-    ROUND(SUM(sod.LineTotal), 2) AS Total_sales
+    SUM(sod.LineTotal) AS Total_sales
 FROM Sales.SalesOrderDetail sod
-INNER JOIN Production.Product p ON sod.ProductID = p.ProductID
+LEFT JOIN Production.Product p ON sod.ProductID = p.ProductID
 LEFT JOIN Production.ProductSubcategory psc ON p.ProductSubcategoryID = psc.ProductSubcategoryID -- LEFT join för att få med Products som ev saknar ProductSubcateogoryID
 LEFT JOIN Production.ProductCategory pc ON psc.ProductCategoryID = pc.ProductCategoryID          -- LEFT join för att få med ev. ProductSubcateogryID som ev saknar ProductCategoryID
 GROUP BY COALESCE(pc.Name, 'Saknar kategori')
