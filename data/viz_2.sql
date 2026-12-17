@@ -1,72 +1,165 @@
 
+-- Visa alla tabeller i databasen
+SELECT * FROM INFORMATION_SCHEMA.TABLES -- Ett schema som innehåller metadata om databasen
+WHERE TABLE_TYPE = 'BASE TABLE';        -- Filtrera bort vyer och visa endast vanliga tabeller
+
+
 -- Analys 2: Hur varierar försäljningsbeloppet över den tillgängliga perioden?
 
--- Använd dessa tabeller
--- Sales.SalesOrderDetail för försäljningsbelopp
--- Sales.SalesOrderHeader för orderdatum
 
--- Gör följande
--- 1. Koppla ihop orderraderna med uppgifterna om deras order.
-
--- 2. Beräkna det totala försäljningsbeloppet för varje kalendermånad i SQL. Januari under ett år 
--- och januari under ett annat år ska vara två separata månadsresultat. Du ska inte beräkna separata årssummor.
-
--- 3.Visa en resultattabell med en rad för varje kalendermånad som har försäljning. Tabellen 
--- ska innehålla år, månad och månadens försäljningsbelopp. Sortera kronologiskt från äldst till nyast.
-
--- 4.Skapa ett linjediagram med en punkt per rad i resultattabellen. X-axeln ska visa månaderna i tidsordning med 
--- både år och månad, exempelvis i formatet ÅÅÅÅ-MM. Y-axeln ska visa respektive månads totala försäljningsbelopp. 
--- Diagrammet ska visa månadsutvecklingen över hela datumperioden.
-
--- 5.Beskriv hur månadsförsäljningen förändras över tid. Ange månaden med högst och månaden med lägst försäljningsbelopp 
--- med både år och månad. Ta hänsyn till om den tillgängliga perioden börjar eller slutar mitt i en månad. 
--- En enskild topp räcker inte för att fastställa ett återkommande säsongsmönster.
-
--- analysera tabeller
+-- Analysera tabellerna
 SELECT * FROM Sales.SalesOrderDetail;
--- key: SalesOrderID
--- key: SalesOrderDetailID
--- pris (styckvis och totalt), kvantitet, ProduktID, kampanj, rowguid(unik identifierare för enskild rad i databas)
-
 SELECT * FROM Sales.SalesOrderHeader;
--- key: SalesOrderID
--- orderdatum, DueDate (då ordern förväntas vara klar eller levererad)
--- TerritoryID 
--- TotalDue(produktkostnad + skatt, frakt, etc.)
 
-
--- kontrollera tidigaste och senare orderdatumet
+-- Kontrollera det första och sista orderdatumet
 SELECT
-MIN(OrderDate),
-MAX(OrderDate)
+    MIN(OrderDate),
+    MAX(OrderDate)
 FROM Sales.SalesOrderHeader;
--- 2022-05-30 --> 2025-06-29 (3 år och 1 månad)
+-- Resultat: 2022-05-30 till 2025-06-29 (3 år och 1 månad)
 
------
 
--- 2. Beräkna det totala försäljningsbeloppet för varje kalendermånad i SQL. Januari under ett år 
--- och januari under ett annat år ska vara två separata månadsresultat. Du ska inte beräkna separata årssummor.
-
--- 3.Visa en resultattabell med en rad för varje kalendermånad som har försäljning. Tabellen 
--- ska innehålla år, månad och månadens försäljningsbelopp. Sortera kronologiskt från äldst till nyast.
-
------
-
--- koppla ihop tabeller
+-- Koppla ihop tabellerna och beräkna månadsförsäljningen
 SELECT
-SUM(sod.LineTotal) AS Total_sales, -- summera försäljningsbeloppet (LineTotal)
-YEAR(soh.OrderDate) AS Year_n,     -- hämta år för OrderDate
-DATENAME(MONTH, soh.OrderDate) AS Month_ -- hämta månadsnamnet för OrderDate
+    YEAR(soh.OrderDate) AS Year_n,
+    DATENAME(MONTH, soh.OrderDate) AS Month_,
+    MONTH(soh.OrderDate) AS Month_n,
+    SUM(sod.LineTotal) AS Total_sales
 
-FROM Sales.SalesOrderDetail sod    -- koppla ihop tabeller 
-LEFT JOIN Sales.SalesOrderHeader soh ON sod.SalesOrderID = soh.SalesOrderID -- LEFT JOIN gör att vi får med alla Ordrar till SalesOrderHeader
-GROUP BY MONTH(soh.OrderDate), YEAR(soh.OrderDate), DATENAME(MONTH, soh.OrderDate) -- gruppera försäljning per år och månad
-ORDER BY Year_n, MONTH(soh.OrderDate) ASC; -- sortera kronologiskt efter år och månad
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+GROUP BY
+    MONTH(soh.OrderDate),
+    YEAR(soh.OrderDate),
+    DATENAME(MONTH, soh.OrderDate)
+ORDER BY
+    Year_n,
+    MONTH(soh.OrderDate) ASC;
 
 
+--# Undersök skillnaden mellan maj 2022 och juni 2025
+-- Maj 2022: försäljning på cirka 500 000
+-- Juni 2025: försäljning på cirka 45 000, ungefär tio gånger lägre.
 
 
+--# Kontrollera antalet ordrar under respektive månad för att undersöka skillnaden.
+
+-- antalet ordrar i maj 2022
+SELECT
+    COUNT(soh.OrderDate)
+FROM Sales.SalesOrderHeader soh
+WHERE OrderDate BETWEEN '2022-05-30' AND '2022-05-31';
+
+-- antalet ordrar i juni 2025
+SELECT
+    COUNT(soh.OrderDate)
+FROM Sales.SalesOrderHeader soh
+WHERE OrderDate BETWEEN '2025-06-01' AND '2025-06-29';
+
+-- 47 ordrar mellan 2022-05-30 och 2022-05-31
+-- 905 ordrar mellan 2025-06-01 och 2025-06-29
+
+--# Undersök om skillnaden kan förklaras av försäljningen per produktkategori
+
+-- Försäljning per produktkategori i juni 2025
+SELECT
+    COALESCE(pc.Name, 'Saknar kategori') AS ProductCategory,
+    SUM(sod.LineTotal) AS Total_sales
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+LEFT JOIN Production.Product p
+    ON sod.ProductID = p.ProductID
+LEFT JOIN Production.ProductSubcategory psc
+    ON p.ProductSubcategoryID = psc.ProductSubcategoryID
+LEFT JOIN Production.ProductCategory pc
+    ON psc.ProductCategoryID = pc.ProductCategoryID
+WHERE OrderDate >= '2025-06-01' AND OrderDate < '2025-07-01'
+GROUP BY COALESCE(pc.Name, 'Saknar kategori');
+
+-- Clothing: 15 900,23
+-- Accessories: 31 591,32
+
+-- Försäljning per produktkategori i maj 2022
+SELECT
+    COALESCE(pc.Name, 'Saknar kategori') AS ProductCategory,
+    SUM(sod.LineTotal) AS Total_sales
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+LEFT JOIN Production.Product p
+    ON sod.ProductID = p.ProductID
+LEFT JOIN Production.ProductSubcategory psc
+    ON p.ProductSubcategoryID = psc.ProductSubcategoryID
+LEFT JOIN Production.ProductCategory pc
+    ON psc.ProductCategoryID = pc.ProductCategoryID
+WHERE OrderDate >= '2022-05-29' AND OrderDate < '2022-06-01'
+GROUP BY COALESCE(pc.Name, 'Saknar kategori');
+
+-- Accessories: 1 695,67
+-- Bikes: 481 640,66
+-- Clothing: 2 875,15
+-- Components: 31 525,96
+
+--# Kontrollera om det finns ordrar som saknar motsvarande orderrader i SalesOrderDetail
+SELECT COUNT(*)
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+WHERE sod.SalesOrderID IS NULL;
+-- Resultat: 0 ordrar saknar motsvarande orderrad i SalesOrderDetail
 
 
+--# Sammanfatta den totala försäljningen under april 2025 (toppnotering)
+SELECT
+    SUM(sod.LineTotal) AS Total_sales
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2025-04-01'
+  AND soh.OrderDate < '2025-05-01';
+-- Resultat: 5222758.742338
+
+--# Sammanfatta den totala försäljningen under juni 2025 (bottennotering)
+SELECT
+    SUM(sod.LineTotal) AS Total_sales
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2025-06-01'
+  AND soh.OrderDate < '2025-07-01';
+-- Resultat: 47491.550000
 
 
+--# Räkna antaleet ordrar under maj 2022
+SELECT
+    COUNT(sod.SalesOrderID) AS Total_orders
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2022-05-01'
+  AND soh.OrderDate < '2022-06-01';
+-- Resultat: 361 ordrar
+
+
+--# Räkna antaleet ordrar under augusti 2022
+SELECT
+    COUNT(sod.SalesOrderID) AS Total_orders
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2022-08-01'
+  AND soh.OrderDate < '2022-09-01';
+-- Resultat: 648
+
+
+--# Räkna antaleet ordrar under juni 2025
+SELECT
+    COUNT(sod.SalesOrderID) AS Total_orders
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2025-06-01'
+  AND soh.OrderDate < '2025-07-01';
+-- Resultat: 2047

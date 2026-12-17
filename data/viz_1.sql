@@ -1,4 +1,8 @@
 
+-- visa alla tabeller i databasen
+SELECT * FROM INFORMATION_SCHEMA.TABLES -- ett schema som innehåller metadata om databasen
+WHERE TABLE_TYPE = 'BASE TABLE';        -- Filtrera bort vyer och visa endast vanliga tabeller
+
 -- Analys 1: Vilka produkt(huvud)kategorier står för störst respektive minst försäljningsbelopp?
 
 -- Använd dessa tabeller
@@ -14,12 +18,6 @@
 -- Visa en resultattabell med huvudkategori och försäljningsbelopp. Sortera från högst till lägst belopp.
 -- Skapa ett stapeldiagram över resultatet.
 -- Beskriv vilken huvudkategori som har störst respektive minst försäljningsbelopp och ange beloppen. Försäljningsbelopp visar inte i sig vilken kategori som är mest lönsam.
-
-
--- visa alla tabeller i databasen
-SELECT * FROM INFORMATION_SCHEMA.TABLES -- ett schema som innehåller metadata om databasen
-WHERE TABLE_TYPE = 'BASE TABLE';        -- Filtrera bort vyer och visa endast vanliga tabeller
-
 
 -- visa aktuella tabeller
 SELECT * FROM Sales.SalesOrderDetail     -- ProductID
