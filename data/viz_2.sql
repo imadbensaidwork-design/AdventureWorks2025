@@ -7,7 +7,7 @@ WHERE TABLE_TYPE = 'BASE TABLE';        -- Filtrera bort vyer och visa endast va
 -- Analys 2: Hur varierar försäljningsbeloppet över den tillgängliga perioden?
 
 
--- Analysera tabellerna
+--# Analysera tabellerna
 SELECT * FROM Sales.SalesOrderDetail;
 SELECT * FROM Sales.SalesOrderHeader;
 
