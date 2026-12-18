@@ -29,7 +29,7 @@ SELECT * FROM Sales.SalesTerritory   -- TerritoryID / ContryRegionCode / Name
 --# beräkna försäljningsbeloppet och unika kunder per region 
 SELECT
 st.CountryRegionCode,
-st.Name AS Country_Region,
+st.Name AS Region,
 SUM(sod.LineTotal) AS Total_sales,
 COUNT(DISTINCT soh.CustomerID) AS Unique_customers -- DISTINCT säkerställer att en kund endast räknas en gång, även om den har flera ordrar
 FROM Sales.SalesOrderDetail sod
