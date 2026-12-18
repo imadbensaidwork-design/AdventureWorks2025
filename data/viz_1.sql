@@ -20,7 +20,7 @@ WHERE TABLE_TYPE = 'BASE TABLE';        -- Filtrera bort vyer och visa endast va
 -- Beskriv vilken huvudkategori som har störst respektive minst försäljningsbelopp och ange beloppen. Försäljningsbelopp visar inte i sig vilken kategori som är mest lönsam.
 
 -- visa aktuella tabeller
-SELECT * FROM Sales.SalesOrderDetail     -- ProductID
+SELECT * FROM Sales.SalesOrderDetail     -- ProductID och LineTotal (slutpris produkt)
 SELECT * FROM Production.Product         -- ProductID och ProductSubcategoryID
 SELECT * FROM Production.ProductSubcategory -- ProductSubcategoryID oc ProductCategoryId
 SELECT * FROM Production.ProductCategory -- ProductCategoryID
@@ -36,9 +36,9 @@ FROM Production.Product p
 WHERE p.ProductSubcategoryID IS NULL;
 
 
--- Kontrollerar om produkter som saknar underkategori förekommer i försäljningen
+-- Kontrollerar om Products som saknar ProductSubcategory förekommer i försäljningen
 SELECT
-    COUNT(*) AS Antal_order_rader -- 3. Räknar antalet försäljningsrader
+    COUNT(*) AS Antal_order_rader -- 3. Räknar antalet orderrader (försäljningsrader)
 FROM Sales.SalesOrderDetail sod -- 1. Utgår från försäljningsraderna
 INNER JOIN Production.Product p -- 2. Kopplar försäljningsraderna till produkterna
     ON sod.ProductID = p.ProductID
@@ -60,3 +60,13 @@ ORDER BY Total_sales DESC;
 -- Det finns 209 produkter utan underkategori i produktregistret.
 -- Ingen av dessa produkter förekommer på någon försäljningsrad i SalesOrderDetail.
 -- Därför finns det ingen försäljning att redovisa under Saknar_kategori.
+
+SELECT
+    COALESCE(pc.Name, 'Saknar kategori') AS ProductCategory, 
+    ROUND(SUM(sod.LineTotal), 2) AS Total_sales
+FROM Sales.SalesOrderDetail sod
+LEFT JOIN Production.Product p ON sod.ProductID = p.ProductID
+LEFT JOIN Production.ProductSubcategory psc ON p.ProductSubcategoryID = psc.ProductSubcategoryID
+LEFT JOIN Production.ProductCategory pc ON psc.ProductCategoryID = pc.ProductCategoryID          
+GROUP BY COALESCE(pc.Name, 'Saknar kategori')
+ORDER BY Total_sales DESC;

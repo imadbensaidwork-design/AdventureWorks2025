@@ -40,20 +40,19 @@ ORDER BY
 
 --# Undersök skillnaden mellan maj 2022 och juni 2025
 -- Maj 2022: försäljning på cirka 500 000
--- Juni 2025: försäljning på cirka 45 000, ungefär tio gånger lägre.
+-- Juni 2025: försäljning på cirka 45 000, ungefär tio gånger mindre.
 
 
 --# Kontrollera antalet ordrar under respektive månad för att undersöka skillnaden.
 
--- antalet ordrar i maj 2022
+-- antalet ordrar i maj 2022 och juni 2025
 SELECT
-    COUNT(soh.OrderDate)
+    COUNT(soh.SalesOrderID)
 FROM Sales.SalesOrderHeader soh
 WHERE OrderDate BETWEEN '2022-05-30' AND '2022-05-31';
 
--- antalet ordrar i juni 2025
 SELECT
-    COUNT(soh.OrderDate)
+    COUNT(soh.SalesOrderID)
 FROM Sales.SalesOrderHeader soh
 WHERE OrderDate BETWEEN '2025-06-01' AND '2025-06-29';
 
@@ -94,7 +93,7 @@ LEFT JOIN Production.ProductSubcategory psc
     ON p.ProductSubcategoryID = psc.ProductSubcategoryID
 LEFT JOIN Production.ProductCategory pc
     ON psc.ProductCategoryID = pc.ProductCategoryID
-WHERE OrderDate >= '2022-05-29' AND OrderDate < '2022-06-01'
+WHERE OrderDate >= '2022-05-30' AND OrderDate < '2022-06-01'
 GROUP BY COALESCE(pc.Name, 'Saknar kategori');
 
 -- Accessories: 1 695,67
@@ -132,34 +131,34 @@ WHERE soh.OrderDate >= '2025-06-01'
 -- Resultat: 47491.550000
 
 
---# Räkna antaleet ordrar under maj 2022
+--# Räkna antalet ordrar under maj 2022
 SELECT
-    COUNT(sod.SalesOrderID) AS Total_orders
+    COUNT(DISTINCT soh.SalesOrderID) AS Total_orders
 FROM Sales.SalesOrderHeader soh
 LEFT JOIN Sales.SalesOrderDetail sod
     ON soh.SalesOrderID = sod.SalesOrderID
 WHERE soh.OrderDate >= '2022-05-01'
   AND soh.OrderDate < '2022-06-01';
--- Resultat: 361 ordrar
+-- Resultat: 47
 
 
---# Räkna antaleet ordrar under augusti 2022
+--# Räkna antalet ordrar under augusti 2022
 SELECT
-    COUNT(sod.SalesOrderID) AS Total_orders
+    COUNT(DISTINCT soh.SalesOrderID) AS Total_orders
 FROM Sales.SalesOrderHeader soh
 LEFT JOIN Sales.SalesOrderDetail sod
     ON soh.SalesOrderID = sod.SalesOrderID
 WHERE soh.OrderDate >= '2022-08-01'
   AND soh.OrderDate < '2022-09-01';
--- Resultat: 648
+-- Resultat: 189
 
 
---# Räkna antaleet ordrar under juni 2025
+--# Räkna antalet ordrar under juni 2025
 SELECT
-    COUNT(sod.SalesOrderID) AS Total_orders
+    COUNT(DISTINCT soh.SalesOrderID) AS Total_orders
 FROM Sales.SalesOrderHeader soh
 LEFT JOIN Sales.SalesOrderDetail sod
     ON soh.SalesOrderID = sod.SalesOrderID
 WHERE soh.OrderDate >= '2025-06-01'
   AND soh.OrderDate < '2025-07-01';
--- Resultat: 2047
+-- Resultat: 905

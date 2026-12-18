@@ -20,8 +20,8 @@ WHERE TABLE_TYPE = 'BASE TABLE';        -- Filtrera bort vyer och visa endast va
 
 
 --# analysera tabellerna
-SELECT * FROM Sales.SalesOrderDetail -- (Orderdetaljer = vad som ingår) SalesOrderID / LineTotal
-SELECT * FROM Sales.SalesOrderHeader -- (Orderrad = själva beställningen) TerritoryID / SalesOrderID / CustomerID
+SELECT * FROM Sales.SalesOrderDetail -- (Orderdetaljer = vad som ingår, t.ex. antal produkter, pris, etc) SalesOrderID / LineTotal
+SELECT * FROM Sales.SalesOrderHeader -- (Orderhuvud = själva beställningen) TerritoryID / SalesOrderID / CustomerID
 SELECT * FROM Sales.SalesTerritory   -- TerritoryID / ContryRegionCode / Name
 
 
