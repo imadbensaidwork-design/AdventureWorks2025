@@ -21,13 +21,3 @@ LEFT JOIN Sales.SalesorderHeader soh ON sod.SalesOrderID = soh.SalesOrderID
 LEFT JOIN Sales.SalesTerritory st ON soh.TerritoryID = st.TerritoryID
 GROUP BY st.Name
 HAVING st.Name = 'Central';
-
-
-
-SELECT * FROM Production.Product
-SELECT * FROM Production.ProductSubcategory
-SELECT * FROM Production.ProductCategory
-
-SELECT * FROM Sales.SalesOrderDetail -- ger oss orderrader
-SELECT * FROM Sales.SalesOrderHeader -- ger oss huvudorder, CustomerID och TerritoryID(FK)
-SELECT * FROM Sales.SalesTerritory   -- ger oss region och TerritoryID (PK)
