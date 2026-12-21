@@ -1,3 +1,4 @@
+
 SELECT
     COALESCE(pc.Name, 'Saknar kategori') AS ProductCategory, 
     -- 1. SQL kontrollerar pc.Name.
