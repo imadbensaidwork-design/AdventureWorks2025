@@ -31,7 +31,16 @@ SELECT
 FROM Sales.SalesOrderHeader soh
 LEFT JOIN Sales.SalesOrderDetail sod ON soh.SalesOrderID = sod.SalesOrderID
 WHERE soh.OrderDate >= '2026-01-01' AND soh.OrderDate < '2027-07-01';
-
   
 
-  
+  -- visa alla tabeller i databasen
+SELECT * FROM INFORMATION_SCHEMA.TABLES -- ett schema som innehåller metadata om databasen
+WHERE TABLE_TYPE = 'BASE TABLE';        -- Filtrera bort vyer och visa endast vanliga tabeller
+
+SELECT * FROM Sales.SalesTerritory är kopplad till Sales.SalesOrderHeader genom TerritoryID
+SELECT * FROM Sales.SalesOrderHeader är kopplad till Sales.SalesOrderDetail genom SalesOrderID
+SELECT * FROM Sales.SalesOrderDetail är kopplad till Production.Product genom ProductID
+SELECT * FROM Production.Product är kopplad till Production.ProductSubcategory genom ProductSubcategoryID
+SELECT * FROM Production.ProductSubcategory är kopplad till Production.ProductCategory genom ProductCategoryID
+
+
