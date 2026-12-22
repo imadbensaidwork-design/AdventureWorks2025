@@ -1,15 +1,37 @@
 
+
+
+-- PERIOD A: 2022-05-29 - 2023-01-01
+
+SELECT * FROM Sales.SalesOrderDetail
+
+-- PERIOD A: 2022-05-29 till 2023-01-01
 SELECT
-    COALESCE(pc.Name, 'Saknar kategori') AS ProductCategory, 
-    -- 1. SQL kontrollerar pc.Name.
-    -- 2. Om pc.Name innehåller ett kategorinamn → visa det.
-    -- 3. Om pc.Name är NULL → visa 'Saknar kategori' istället.
-    SUM(sod.LineTotal) AS Total_sales
+    SUM(sod.LineTotal) AS control_PeriodA
 FROM Sales.SalesOrderHeader soh
-LEFT JOIN Sales.SalesOrderDetail sod on soh.SalesOrderID = sod.SalesOrderID
-LEFT JOIN Production.Product p ON sod.ProductID = p.ProductID
-LEFT JOIN Production.ProductSubcategory psc ON p.ProductSubcategoryID = psc.ProductSubcategoryID 
-LEFT JOIN Production.ProductCategory pc ON psc.ProductCategoryID = pc.ProductCategoryID
-WHERE soh.OrderDate >= :start_date AND soh.OrderDate < :end_date
-GROUP BY COALESCE(pc.Name, 'Saknar kategori')
-ORDER BY Total_sales DESC;
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2022-05-29' AND soh.OrderDate < '2023-01-01';
+
+------------------------------------------
+
+-- PERIOD B: 2023-01-01 till 2025-07-01
+SELECT
+    SUM(sod.LineTotal) AS control_PeriodB
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2023-01-01' AND soh.OrderDate < '2025-07-01';
+
+------------------------------------------
+
+-- PERIOD C: 2026-01-01 till 2027-07-01
+-- Förväntat resultat: 0, eftersom perioden saknar försäljning.
+SELECT
+    COALESCE(SUM(sod.LineTotal), 0) AS control_PeriodC
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2026-01-01' AND soh.OrderDate < '2027-07-01';
+
+  
+
+  
