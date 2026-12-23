@@ -1,0 +1,64 @@
+-- Schema som innehåller metadata om databasen
+SELECT * FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_TYPE = 'BASE TABLE'; -- filtrerar bort vyer och visar endast vanliga tabeller
+
+-- Kontrollera det första och sista orderdatumet
+-- Resultat: 2022-05-30 till 2025-06-29 (3 år och 1 månad)
+SELECT
+    MIN(OrderDate),
+    MAX(OrderDate)
+FROM Sales.SalesOrderHeader;
+
+---------------------------
+
+-- Försöker räkna ut hur valutaomvandling hanteras i databasen - kan ej verifiera något
+SELECT
+    COUNT(*) AS Antal_ordrar,
+    cr.FromCurrencyCode,
+    cr.ToCurrencyCode
+FROM Sales.SalesOrderHeader AS soh
+LEFT JOIN Sales.CurrencyRate AS cr
+    ON soh.CurrencyRateID = cr.CurrencyRateID
+GROUP BY
+    cr.FromCurrencyCode,
+    cr.ToCurrencyCode;
+
+SELECT
+    COLUMN_NAME,
+    DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'SalesOrderDetail'
+    AND COLUMN_NAME = 'LineTotal';
+
+---------------------------
+
+-- PERIOD A: 2022-05-29 - 2023-01-01
+SELECT * FROM Sales.SalesOrderDetail
+
+-- PERIOD A: 2022-05-29 till 2023-01-01
+SELECT
+    SUM(sod.LineTotal) AS control_PeriodA
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2022-05-29' AND soh.OrderDate < '2023-01-01';
+
+-- PERIOD B: 2023-01-01 till 2025-07-01
+SELECT
+    SUM(sod.LineTotal) AS control_PeriodB
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2023-01-01' AND soh.OrderDate < '2025-07-01';
+
+
+-- PERIOD C: 2026-01-01 till 2027-07-01
+-- Förväntat resultat: 0, eftersom perioden saknar försäljning.
+SELECT
+    COALESCE(SUM(sod.LineTotal), 0) AS control_PeriodC
+FROM Sales.SalesOrderHeader soh
+LEFT JOIN Sales.SalesOrderDetail sod ON soh.SalesOrderID = sod.SalesOrderID
+WHERE soh.OrderDate >= '2026-01-01' AND soh.OrderDate < '2027-07-01';
+
+
+
+

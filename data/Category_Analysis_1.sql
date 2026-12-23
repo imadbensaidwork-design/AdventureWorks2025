@@ -1,25 +1,5 @@
-
--- visa alla tabeller i databasen
-SELECT * FROM INFORMATION_SCHEMA.TABLES -- ett schema som innehåller metadata om databasen
-WHERE TABLE_TYPE = 'BASE TABLE';        -- Filtrera bort vyer och visa endast vanliga tabeller
-
 -- Analys 1: Vilka produkt(huvud)kategorier står för störst respektive minst försäljningsbelopp?
-
--- Använd dessa tabeller
--- Sales.SalesOrderDetail för försäljningsbelopp och produktens ID.
--- Production.Product för produktuppgifter och kopplingen till underkategori.
--- Production.ProductSubcategory för kopplingen mellan underkategori och huvudkategori.
--- Production.ProductCategory för huvudkategorins namn.
-
--- Gör följande
--- Koppla ihop tabellerna så att varje orderrads belopp kan hänföras till rätt huvudkategori.
--- Beräkna det totala försäljningsbeloppet per huvudkategori i SQL. Behåll belopp utan kategorimatchning enligt de gemensamma reglerna ovan.
--- *Summera LineTotal för alla orderrader som tillhör respektive huvudkategori.
--- Visa en resultattabell med huvudkategori och försäljningsbelopp. Sortera från högst till lägst belopp.
--- Skapa ett stapeldiagram över resultatet.
--- Beskriv vilken huvudkategori som har störst respektive minst försäljningsbelopp och ange beloppen. Försäljningsbelopp visar inte i sig vilken kategori som är mest lönsam.
-
--- visa aktuella tabeller
+-- Analysera tabeller
 SELECT * FROM Sales.SalesOrderDetail     -- ProductID och LineTotal (slutpris produkt)
 SELECT * FROM Production.Product         -- ProductID och ProductSubcategoryID
 SELECT * FROM Production.ProductSubcategory -- ProductSubcategoryID oc ProductCategoryId
