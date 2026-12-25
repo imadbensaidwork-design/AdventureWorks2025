@@ -18,7 +18,6 @@ WHERE TABLE_TYPE = 'BASE TABLE';        -- Filtrera bort vyer och visa endast va
 -- Skapa ett stapeldiagram som visar försäljningsbeloppet per region.
 -- Besvara om regionen med högst försäljning också har flest kunder. Använd både beloppen och kundantalen som stöd. Skilj det som syns i resultatet från möjliga orsaker som skulle behöva undersökas vidare.
 
-
 --# analysera tabellerna
 SELECT * FROM Sales.SalesOrderDetail -- (Orderdetaljer = vad som ingår, t.ex. antal produkter, pris, etc) SalesOrderID / LineTotal
 SELECT * FROM Sales.SalesOrderHeader -- (Orderhuvud = själva beställningen) TerritoryID / SalesOrderID / CustomerID

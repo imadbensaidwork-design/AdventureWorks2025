@@ -62,3 +62,39 @@ WHERE soh.OrderDate >= '2026-01-01' AND soh.OrderDate < '2027-07-01';
 
 
 
+
+SELECT
+    st.Name AS Region,
+    COUNT(DISTINCT soh.CustomerID) AS Unique_customers,
+    COUNT(*) AS Orderlines
+FROM Sales.SalesOrderDetail sod
+INNER JOIN Sales.SalesOrderHeader soh
+    ON sod.SalesOrderID = soh.SalesOrderID
+INNER JOIN Sales.SalesTerritory st
+    ON soh.TerritoryID = st.TerritoryID
+WHERE st.Name = 'Central'
+GROUP BY st.Name;
+
+
+-- Välj en region från regionanalysens resultat.
+-- Gör ett separat SQL-uttag för denna region som visar antal orderrader och antal unika CustomerID.
+-- Kontrollera att antalet unika CustomerID stämmer med kundantalet för samma region i regionanalysen.
+-- Visa kontrollens kod och resultat och förklara varför antal orderrader inte är samma mått som antal kunder.
+
+
+SELECT * FROM Sales.SalesOrderDetail
+SELECT * FROM Sales.SalesOrderHeader
+SELECT * FROM Sales.SalesTerritory
+
+Tabeller:
+- Sales.SalesTerritory för region (SalesTerritory.Name)
+- Sales.SalesOrderHeader för CustomerID, för att kunna räkna antalet unika kunder
+- Sales.SalesOrderDetail för att kunna räkna och visa antalet orderrader för den utvalda regionen (Central)
+
+Metod:
+- Använda INNER JOIN med utgångspunkt i SalesOrderDetail (SalesOrderDetail -> SalesOrderHeader -> SalesTerritory)
+- Använda COUNT(DISTINCT) för CustomerID för att kunna räkna antalet unika kunder
+- Använda COUNT (*) för att räkna antalet orderrader (rader) i SalesOrderDetail
+- 
+
+
