@@ -1,0 +1,33 @@
+
+# AdventureWorks2025 – Försäljningsuppföljning
+
+## Projektbeskrivning
+Detta projekt innehåller en försäljningsanalys av databasen AdventureWorks2025. Analysen genomförs med SQL och Python och omfattar försäljning per produktkategori, månad och region.
+
+## Projektinnehåll
+- **Analys.ipynb** – Innehåller SQL-frågor, dataanalys, resultat, kontroller, diagram och förklaringar.
+- **requirements.txt** – Innehåller de Pythonpaket som krävs för att köra projektet.
+
+## Installation av Pythonpaket
+Installera nödvändiga paket genom att köra följande kod i terminalen:
+
+pip install -r requirements.txt
+
+
+## Databasanslutning
+SQL Server kan köras som en lokal installation eller via Docker.
+
+För att köra notebooken krävs en SQL Server-installation med databasen AdventureWorks2025.
+Innan notebooken körs behöver databasen AdventureWorks2025 återställas från filen AdventureWorks2025.bak i SQL Server 2025.
+
+Anslutningsiställningarna finns i notebookens första kodcell. Kontrollera och anpassa följande uppgifter efter den lokala installationen:
+
+- Serveradress
+- port
+- Inloggningstyp (Windows eller SQL-autentisering)
+- Användarnamn vid SQL-autentisering
+- Databasnamn
+
+Vid en SQL-autentisering efterfrågas lösenordet separat när anslutningscellen körs. Lösenordet ska inte sparas i notebooken eller i repot.
+
+En kompatibel ODBC-drivrutin för SQL Server behöver också vara installerad.
