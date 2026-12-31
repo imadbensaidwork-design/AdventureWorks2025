@@ -1,18 +1,18 @@
 
 -- analys 2: hur varierar försäljningsbeloppet över den tillgängliga perioden?
 
--- 1. undersök tabellerna
+-- undersök tabellerna
 SELECT * FROM Sales.SalesOrderDetail;
 SELECT * FROM Sales.SalesOrderHeader;
 
--- 2. kontrollera tillgänglig försäljningsperiod
+-- kontrollera tillgänglig försäljningsperiod
 -- resultat: 2022-05-30 till 2025-06-29 (3 år och 1 månad)
 SELECT
     MIN(OrderDate),
     MAX(OrderDate)
 FROM Sales.SalesOrderHeader;
 
--- 3. beräkna försäljningen per månad
+-- beräkna försäljningen per månad
 SELECT
     YEAR(soh.OrderDate) AS Year_n,           
     DATENAME(MONTH, soh.OrderDate) AS Month_,
@@ -29,7 +29,7 @@ ORDER BY
     Year_n,
     Month_n;
 
--- 4. undersök den stora skillnaden mellan maj 2022 och juni 2025
+-- undersök den stora skillnaden mellan maj 2022 och juni 2025
 -- antal ordrar i maj 2022
 -- resultat: 47 ordrar
 SELECT
@@ -46,7 +46,7 @@ FROM Sales.SalesOrderHeader soh
 WHERE OrderDate >= '2025-06-01'
   AND OrderDate < '2025-06-30';
 
--- 5. jämför försäljningen per produktkategori i de två månaderna
+-- jämför försäljningen per produktkategori i de två månaderna
 -- maj 2022
 -- Accessories: 1 695,67
 -- Bikes: 481 640,66
@@ -87,7 +87,7 @@ WHERE soh.OrderDate >= '2025-06-01'
   AND soh.OrderDate < '2025-07-01'
 GROUP BY COALESCE(pc.Name, 'Saknar kategori');
 
--- 6. kontrollera att samtliga ordrar har motsvarande orderrader
+-- kontrollera att samtliga ordrar har motsvarande orderrader
 -- resultat: 0 ordrar saknar motsvarande orderrad i SalesOrderDetail
 SELECT COUNT(*)
 FROM Sales.SalesOrderHeader soh
@@ -95,7 +95,7 @@ LEFT JOIN Sales.SalesOrderDetail sod
     ON soh.SalesOrderID = sod.SalesOrderID
 WHERE sod.SalesOrderID IS NULL;
 
--- 7. undersök månadens högsta och lägsta försäljningsbelopp
+-- undersök månadens högsta och lägsta försäljningsbelopp
 -- april 2025 (toppnotering)
 -- resultat: 5 222 758,742338
 SELECT
@@ -116,7 +116,7 @@ LEFT JOIN Sales.SalesOrderDetail sod
 WHERE soh.OrderDate >= '2025-06-01'
   AND soh.OrderDate < '2025-07-01';
 
--- 8. jämför antalet ordrar under utvalda månader
+-- jämför antalet ordrar under utvalda månader
 -- juni 2022
 -- resultat: 217
 SELECT

@@ -1,4 +1,5 @@
 -- Analys 1: Vilka produkt(huvud)kategorier står för störst respektive minst försäljningsbelopp?
+
 -- Analysera tabeller
 SELECT * FROM Sales.SalesOrderDetail     -- ProductID och LineTotal (slutpris produkt)
 SELECT * FROM Production.Product         -- ProductID och ProductSubcategoryID
